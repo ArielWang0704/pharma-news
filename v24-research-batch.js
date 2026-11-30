@@ -239,8 +239,6 @@
     document.querySelectorAll('.reader-news p').forEach(splitLegacyParagraph);
   }
 
-  let tries=0;
-  const timer=setInterval(()=>{ patch(); if(++tries>100) clearInterval(timer); },120);
-  const obs=new MutationObserver(()=>patch());
-  obs.observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('radar:ready', patch);
+  document.addEventListener('radar:events-rendered', patch);
 })();

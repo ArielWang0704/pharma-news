@@ -1,8 +1,7 @@
 (() => {
   'use strict';
 
-  const UPDATE_DATE = '2026-11-16';
-  const WEEK_START = '2026-11-09';
+  const WEEKLY = RADAR_WEEKLY_20261130;
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const arr = v => Array.isArray(v) ? v : [];
@@ -22,50 +21,6 @@
     {id:'digital',name:'AI与数字医疗',keywords:['AI','数字医疗','人工智能','医疗AI'],judgement:'AI医疗真正的分水岭不是模型能力，而是能否进入医生真实工作流、完成系统集成、满足合规并证明持续ROI；药企赞助内容还必须可识别、可审计，不能混入中立循证答案。',viatris:false},
     {id:'supply',name:'全球供应链与制造',keywords:['供应链','美国制造','关税','制造','API'],judgement:'制造和供应链正在从后台运营问题升级为药企应对关税、政策风险和市场准入的战略变量。',viatris:false}
   ];
-
-  const LEVEL_OVERRIDES = {
-    'hengrui-h1-2026-vbp-innovation-mix':'evidence',
-    'eli-lilly-glp1-q2-2026-widens-gap-with-novo-202608':'evidence',
-    'china-biotech-lab-monkey-shortage-preclinical-bottleneck-202608':'evidence',
-    'mnc-china-operating-model-reorganization-202608':'evidence',
-    'glp1-china-2026':'theme-node',
-    'grassroots-drg-dip-drug-follows-disease-20260817':'major',
-    'nhsa-medical-insurance-15th-five-year-plan-20260819':'major',
-    'nr-vbp-round12':'major',
-    'essential-medicines-list-2026-official-release-analysis-202607':'major',
-    'beijing-shanghai-commercial-health-insurance-innovation-drug-202607':'major',
-    'sandoz-henlius-biosimilar-global-license-20260817':'major',
-    'viatris-q2-2026-greater-china-growth':'major',
-    'nhsa-pharma-industry-high-quality-development-forum-20260827':'major',
-    'high-value-consumables-vbp-7-digestive-intervention-20260826':'major',
-    'dualitybio-genentech-dupac-global-adc-collaboration-20260827':'major',
-    'hesco-sentivera-preclinical-autoimmune-license-20260825':'major',
-    'novo-oral-semaglutide-china-weight-management-20260827':'major',
-
-    'simcere-roche-sim0660-20260901':'evidence',
-    'drg-dip-3-0-20260902':'evidence',
-    'hutchmed-gsk-hmpl-a830-attc-20260903':'evidence',
-    'nhsa-2026-national-reimbursement-negotiation-20260909':'major',
-    'nhsa-medical-service-price-guides-20260909':'evidence',
-    'vbp-high-value-consumables-round7-results-20260910':'major',
-    'wegovy-mash-china-approval-20260910':'evidence',
-    'retail-pharmacy-personal-account-whitelist-rollout-20260912':'evidence',
-    'medilink-tampeli-sclc-phase3-20260913':'evidence',
-    'hunan-vbp-drugs-three-in-retail-20260914':'evidence',
-    'sanofi-cheplapharm-mature-medicines-20260914':'evidence',
-    'gsk-chimagen-trispecific-tce-20260915':'evidence',
-    'ivonescimab-harmoni2-os-20260915':'major',
-    'nhsa-high-tech-price-prelisting-20260915':'evidence',
-    'legend-biotech-ingrid-zhang-ceo-20260915':'evidence',
-    'nhsa-national-medical-service-reimbursement-catalogue-20260916':'major',
-
-    'nhc-innovation-drug-access-20261110':'evidence',
-    'cia-commercial-health-insurance-drug-list-20261110':'evidence',
-    'china-ai-physician-engagement-20261111':'evidence',
-    'lilly-orforglipron-china-approval-20261112':'major',
-    'nhsa-2026-nrdl-commercial-list-20261114':'major',
-    'akeso-summit-ivonescimab-fda-crl-20261115':'major'
-  };
 
   const EVIDENCE_NOTES = {
     'hengrui-h1-2026-vbp-innovation-mix': {vbp:'支持判断：集采影响正从单个品种价格，进一步传导到企业利润池和资源配置。'},
@@ -168,26 +123,20 @@
     const newEvents = extractArray(base,'newEvents');
     const catchupEvents = extractArray(catchup,'newEvents');
     const map = new Map();
-    [...oldEvents,...newEvents,...catchupEvents].forEach(e=>{ if(e && e.id) map.set(e.id,e); });
+    [...oldEvents,...newEvents,...catchupEvents,...WEEKLY.events].forEach(e=>{ if(e && e.id) map.set(e.id,e); });
     const out=[...map.values()].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
     if(!out.length) throw new Error('事件数据为空');
     return out;
   }
 
   function isHigh(e){ return String(e.viatrisImpact||'').includes('高'); }
-  function levelOf(e){ return LEVEL_OVERRIDES[e.id] || 'theme-node'; }
-  function withinWeekly(e){ return String(e.date||'') >= WEEK_START && String(e.date||'') <= UPDATE_DATE; }
-  function priority(e){
-    let s=0;
-    if(isHigh(e)) s+=3;
-    if(levelOf(e)==='major') s+=5;
-    if(/政策|支付/.test(e.category||'')) s+=2;
-    if(/组织|公司|大公司/.test(e.category||'')) s+=1;
-    if(/BD|投融资/.test(e.category||'')) s+=1;
-    return s;
-  }
+  function withinWeekly(e){ return String(e.date||'') >= WEEKLY.start && String(e.date||'') <= WEEKLY.end; }
   function eventText(e){ return `${e.title||''} ${e.summary||''} ${e.detail||''} ${arr(e.tags).join(' ')} ${e.category||''}`; }
-  function themeMatches(e,t){ const x=eventText(e).toLowerCase(); return t.keywords.some(k=>x.includes(String(k).toLowerCase())); }
+  function themeMatches(e,t){
+    if(e.themeNotes) return Object.hasOwn(e.themeNotes,t.id);
+    const x=eventText(e).toLowerCase();
+    return t.keywords.some(k=>x.includes(String(k).toLowerCase()));
+  }
   function themesOf(e){ return THEMES.filter(t=>themeMatches(e,t)); }
 
   function broadCategory(e){
@@ -213,6 +162,7 @@
   }
 
   function baseDetail(e){
+    if(e.research) return researchDetail(e);
     const latest=arr(e.updates).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
     const paragraphs=[];
     [e.summary, latest?.text, e.detail].map(clean).filter(Boolean).forEach(x=>{ if(!paragraphs.includes(x)) paragraphs.push(x); });
@@ -222,6 +172,25 @@
     const viatris=e.viatrisNote?`<div class="viatris-box"><h5>对Viatris意味着什么</h5><p>${esc(e.viatrisNote)}</p></div>`:'';
     const meta=`<div class="detail-meta">${timeline(e)}${sourceLinks(e)}</div>`;
     return `<div class="reader-detail">${main}${insight}${viatris}${meta}</div>`;
+  }
+
+  function researchDetail(e){
+    const body=e.research.map(section=>`
+      <section class="reader-section">
+        <h4>${esc(section.title)}</h4>
+        ${section.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}
+      </section>`).join('');
+    const groups=new Map();
+    for(const source of arr(e.sources)){
+      const label=source.group || '来源';
+      if(!groups.has(label)) groups.set(label,[]);
+      groups.get(label).push(source);
+    }
+    const sources=[...groups].map(([label,items])=>`
+      <div class="source-group"><b>${esc(label)}</b><div class="source-links">
+        ${items.map(s=>`<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} ↗</a>`).join('')}
+      </div></div>`).join('');
+    return `<div class="reader-detail">${body}<section class="reader-section"><h4>来源与交叉验证</h4>${sources}</section><div class="detail-meta">${timeline(e)}</div></div>`;
   }
 
   function chips(e){
@@ -237,7 +206,7 @@
 
   function renderMetrics(){
     const weekly=EVENTS.filter(withinWeekly);
-    const focus=weekly.filter(e=>levelOf(e)==='major');
+    const focus=weekly.filter(e=>WEEKLY.focus.includes(e.id));
     const highs=weekly.filter(isHigh);
     const wm=$('#weeklyMetrics'), as=$('#archiveStats');
     if(wm) wm.innerHTML=[['本期重点',focus.length],['本周新增事件',weekly.length],['Viatris高相关',highs.length]].map(([l,v])=>`<div class="metric"><b>${v}</b><span>${l}</span></div>`).join('');
@@ -246,23 +215,11 @@
 
   function renderWeekly(){
     const box=$('#weeklyFocus'); if(!box) return;
-    const weekly=EVENTS.filter(withinWeekly).filter(e=>levelOf(e)==='major').sort((a,b)=>priority(b)-priority(a)||String(b.date||'').localeCompare(String(a.date||''))).slice(0,4);
+    const weekly=WEEKLY.focus.map(id=>EVENTS.find(e=>e.id===id)).filter(Boolean);
     box.innerHTML=weekly.map(e=>`<article class="focus-card" data-id="${esc(e.id)}"><div class="focus-top"><h3>${esc(e.title)}</h3><span class="date">${fmt(e.date)}</span></div><p class="focus-summary">${esc(e.summary||'')}</p>${chips(e)}${e.why?`<div class="why-now"><b>为什么值得看：</b>${esc(e.why)}</div>`:''}<button class="open-link" data-weekly-toggle aria-expanded="false">展开解读 ↓</button><div class="weekly-detail" hidden>${baseDetail(e)}</div></article>`).join('') || '<div class="empty show">本期没有足够重要的新增事件。</div>';
 
-    const judgements=[
-      '医保药品准入正在从年度谈判，走向“提前定锚 + 基本医保/商保分层 + 上市后价值再评价”的生命周期管理。',
-      '集采的反极端低价已进入可验证执行：合理价格、临床需求和供应履约开始共同决定谁真正获得采购量。',
-      '中国创新药全球竞争进入下一阶段：在中国做出领先数据只是第一步，能否在全球患者中复现正在成为更关键的价值变量。',
-      '医疗新技术支付正在前移：收费项目、地方价格与医保支付从获批后的串行手续，逐渐变成研发/注册阶段就要同步设计的商业基础设施。'
-    ];
-    const validations=[
-      '正式医保/商保目录公布后，高值创新药最终落在哪一层支付，以及商保目录能否形成真实结算量。',
-      '第7批耗材2027年执行后，国产扩量与外资保价两类策略最终如何影响真实份额和收入。',
-      'HARMONi-7等全球研究能否在非中国人群中复制依沃西相对标准治疗的优势。',
-      '价格预立项首批地方案例能把“产品获批—形成收费项目—进入医保支付”周期缩短多少。'
-    ];
-    if($('#weeklyJudgements')) $('#weeklyJudgements').innerHTML=judgements.map(x=>`<div class="insight-item">${esc(x)}</div>`).join('');
-    if($('#weeklyValidation')) $('#weeklyValidation').innerHTML=validations.map(x=>`<div class="insight-item">${esc(x)}</div>`).join('');
+    if($('#weeklyJudgements')) $('#weeklyJudgements').innerHTML=WEEKLY.judgements.map(x=>`<div class="insight-item">${esc(x)}</div>`).join('');
+    if($('#weeklyValidation')) $('#weeklyValidation').innerHTML=WEEKLY.validations.map(x=>`<div class="insight-item">${esc(x)}</div>`).join('');
 
     $$('[data-weekly-toggle]').forEach(b=>b.addEventListener('click',()=>{
       const detail=b.closest('.focus-card')?.querySelector('.weekly-detail'); if(!detail) return;
@@ -270,7 +227,7 @@
     }));
   }
 
-  function evidenceNote(e,t){ return EVIDENCE_NOTES[e.id]?.[t.id] || `这条事件用于继续验证“${t.name}”这一长期判断。`; }
+  function evidenceNote(e,t){ return e.themeNotes?.[t.id] || EVIDENCE_NOTES[e.id]?.[t.id] || `这条事件用于继续验证“${t.name}”这一长期判断。`; }
   function renderThemes(){
     const box=$('#themeGrid'); if(!box) return;
     box.innerHTML=THEMES.map(t=>{

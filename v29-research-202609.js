@@ -214,8 +214,6 @@
   }
 
   function patch(){ Object.entries(OVERRIDES).forEach(([id,html]) => applyOverride(id,html)); }
-  let tries = 0;
-  const timer = setInterval(() => { patch(); if(++tries > 120) clearInterval(timer); }, 120);
   document.addEventListener('radar:ready', patch);
   document.addEventListener('radar:events-rendered', patch);
 })();
