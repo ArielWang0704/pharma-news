@@ -1,0 +1,90 @@
+name: Radar Release QA
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - '*.js'
+      - 'scripts/radar-qa.js'
+      - '.github/workflows/radar-release-qa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  static-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run JavaScript and data integrity QA
+        run: node scripts/radar-qa.js
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    needs: static-qa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Wait for Pages and verify rendered weekly radar
+        env:
+          SITE_URL: https://arielwang0704.github.io/pharma-news/
+        run: |
+          node - <<'NODE'
+          const { chromium } = require('playwright');
+          const site = process.env.SITE_URL;
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const page = await browser.newPage({ viewport:{ width:390, height:844 }, deviceScaleFactor:1 });
+            let ok = false;
+            let last = '';
+            for (let i=0; i<24; i++) {
+              try {
+                await page.goto(site + '?qa=' + Date.now(), { waitUntil:'networkidle', timeout:30000 });
+                last = await page.locator('body').innerText();
+                const dateOk = last.includes('2026.12.14');
+                const focus1 = last.includes('集采药医保支付标准将用约5年全国落地');
+                const focus2 = last.includes('瑞博授予Sobi六项siRNA独家选择权');
+                if (dateOk && focus1 && focus2) {
+                  const buttons = page.locator('[data-weekly-toggle]');
+                  if (await buttons.count() < 2) throw new Error('two weekly expand buttons not rendered');
+                  for (let j=0; j<2; j++) {
+                    await buttons.nth(j).click();
+                    const detail = page.locator('.weekly-detail').nth(j);
+                    const text = await detail.innerText();
+                    if (text.length < 2000) throw new Error('weekly deep dive is too short');
+                    if (!text.includes('来源与交叉验证')) throw new Error('deep dive sources not rendered');
+                  }
+                  await page.locator('[data-sheet="themes"]').click();
+                  if (await page.locator('.evidence-row').count() < 2) throw new Error('theme Evidence not rendered');
+                  await page.locator('[data-sheet="events"]').click();
+                  await page.locator('#search').fill('瑞博');
+                  if (await page.locator('.event-card').count() < 1) throw new Error('event archive search did not return Ribo event');
+                  ok = true;
+                  break;
+                }
+              } catch (e) {
+                last = String(e);
+              }
+              await new Promise(r => setTimeout(r, 5000));
+            }
+            await browser.close();
+            if (!ok) {
+              console.error(last);
+              console.error('Last page text:', last.slice(0, 4000));
+              process.exit(1);
+            }
+            console.log('Browser smoke QA PASS');
+          })();
+          NODE
