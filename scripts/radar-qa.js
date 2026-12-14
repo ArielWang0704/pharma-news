@@ -1,107 +1,23 @@
-const fs = require('fs');
-const vm = require('vm');
-const { execFileSync } = require('child_process');
-
-const root = process.cwd();
-const requiredJs = [
-  'v40-weekly-20261130.js',
-  'v41-weekly-20261214.js',
-  'v30-app.js',
-  'v24-research-batch.js',
-  'v29-research-202609.js'
-];
-
-for (const file of requiredJs) {
-  execFileSync(process.execPath, ['--check', file], { cwd: root, stdio: 'inherit' });
-}
-
-const v41Text = fs.readFileSync('v41-weekly-20261214.js', 'utf8');
-if ((v41Text.match(/const RADAR_WEEKLY_20261214_NEW\s*=\s*\{/g) || []).length !== 1) {
-  throw new Error('v41 must contain exactly one 2026-12-14 weekly payload');
-}
-if (v41Text.includes('RADAR_WEEKLY_20261207_NEW')) {
-  throw new Error('stale 2026-12-07 payload reference remains in v41');
-}
-if ((v41Text.match(/"id":\s*"[^"]+"/g) || []).length !== 7) {
-  throw new Error('v41 must contain exactly 7 new event IDs');
-}
-
-function loadWeekly(extraFiles) {
-  const context = {};
-  vm.createContext(context);
-  for (const file of ['v40-weekly-20261130.js', ...extraFiles]) {
-    vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
-  }
-  return vm.runInContext('RADAR_WEEKLY_20261130', context);
-}
-
-const base = loadWeekly([]);
-const merged = loadWeekly(['v41-weekly-20261214.js']);
-const newWeekly = vm.runInContext(
-  'RADAR_WEEKLY_20261214_NEW',
-  (() => {
-    const context = {};
-    vm.createContext(context);
-    for (const file of ['v40-weekly-20261130.js', 'v41-weekly-20261214.js']) {
-      vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
-    }
-    return context;
-  })()
-);
-
-const newIds = newWeekly.events.map(e => e.id);
-const uniqueNewIds = new Set(newIds);
-if (newIds.length !== 7 || uniqueNewIds.size !== 7) {
-  throw new Error(`new event IDs are not exactly 7 unique IDs: ${newIds.length}/${uniqueNewIds.size}`);
-}
-const focus = ['nhsa-national-payment-standard-20261212', 'ribo-sobi-sirna-option-20261210'];
-if (JSON.stringify(newWeekly.focus) !== JSON.stringify(focus)) {
-  throw new Error('weekly focus IDs are incorrect');
-}
-for (const id of focus) {
-  const event = newWeekly.events.find(e => e.id === id);
-  if (!event) throw new Error(`focus event missing: ${id}`);
-  if (!Array.isArray(event.research) || event.research.length < 5) {
-    throw new Error(`focus event lacks deep research sections: ${id}`);
-  }
-  if (!Array.isArray(event.sources) || event.sources.length < 3) {
-    throw new Error(`focus event lacks sufficient sources: ${id}`);
-  }
-}
-
-const baseIds = new Set(base.events.map(e => e.id));
-const mergedIds = new Set(merged.events.map(e => e.id));
-for (const id of baseIds) {
-  if (!mergedIds.has(id)) throw new Error(`historical event lost after merge: ${id}`);
-}
-for (const id of newIds) {
-  if (baseIds.has(id)) throw new Error(`new event ID collides with historical archive: ${id}`);
-}
-if (merged.events.length !== base.events.length + newIds.length) {
-  throw new Error(`merged event count mismatch: base=${base.events.length}, new=${newIds.length}, merged=${merged.events.length}`);
-}
-
-const index = fs.readFileSync('index.html', 'utf8');
-const v40Pos = index.indexOf('v40-weekly-20261130.js');
-const v41Pos = index.indexOf('v41-weekly-20261214.js');
-const v30Pos = index.indexOf('v30-app.js');
-if (!(v40Pos >= 0 && v41Pos > v40Pos && v30Pos > v41Pos)) {
-  throw new Error('script load order must be v40 -> v41 -> v30');
-}
-if (!/v41-weekly-20261214\.js\?v=20261214-[0-9]+/.test(index)) {
-  throw new Error('v41 cache version is missing or stale');
-}
-if (!index.includes('更新至 <strong>2026.12.14</strong>')) {
-  throw new Error('index date is not 2026.12.14');
-}
-
-console.log(JSON.stringify({
-  syntax: 'PASS',
-  duplicate_payload: 'PASS',
-  new_events: newIds.length,
-  historical_events_preserved: base.events.length,
-  merged_events: merged.events.length,
-  focus,
-  script_order: 'PASS',
-  index_date: '2026.12.14'
-}, null, 2));
+const fs=require('fs'),vm=require('vm'),{execFileSync}=require('child_process');
+const A=process.argv,mi=A.indexOf('--manifest'),mp=mi>=0?A[mi+1]:'radar-release-manifest.json',mode=A.includes('--mode')?A[A.indexOf('--mode')+1]:'prepublish';
+const read=f=>fs.readFileSync(f,'utf8'),strip=s=>s.split('?')[0].replace(/^\.\//,''),uniq=a=>[...new Set(a)],ok=(x,m)=>{if(!x)throw Error(m)};
+const m=JSON.parse(read(mp)),index=read('index.html'),srcs=[...index.matchAll(/<script\b[^>]*?\bsrc=["']([^"']+)["'][^>]*>/gi)].map(x=>x[1]),files=srcs.filter(s=>!/^(?:https?:)?\/\//i.test(s)&&!/^data:/i.test(s)).map(strip);
+ok(files.length===uniq(files).length,'duplicate/missing local script references');
+for(const f of files){ok(fs.existsSync(f),'missing JS '+f);execFileSync(process.execPath,['--check',f],{stdio:'inherit'});}
+const texts=new Map(files.map(f=>[f,read(f)])),weekly=[];
+for(const f of files){const ns=[...texts.get(f).matchAll(/const\s+(RADAR_WEEKLY_[A-Z0-9_]+(?:_NEW)?)\s*=\s*\{/g)].map(x=>x[1]);ok(ns.length<=1,'multiple weekly payloads in '+f);if(ns.length)weekly.push({f,n:ns[0]});}
+const c={};vm.createContext(c);for(const r of weekly){vm.runInContext(texts.get(r.f),c,{filename:r.f});r.v=vm.runInContext(r.n,c);}
+weekly.sort((a,b)=>String(a.v.end).localeCompare(String(b.v.end)));const latest=weekly.at(-1),app=files.find(f=>texts.get(f).includes('const WEEKLY ='));
+ok(latest,'no weekly payload');ok(app,'WEEKLY consumer missing');ok(files.indexOf(latest.f)<files.indexOf(app),'weekly JS loads after app');
+ok(latest.v.end===m.release_date,'release date mismatch');ok(index.includes(m.display_date),'index date mismatch');ok(JSON.stringify(latest.v.focus)===JSON.stringify(m.focus.map(x=>x.id)),'focus IDs mismatch');
+const ids=(latest.v.events||[]).map(e=>e.id);ok(ids.length===m.new_event_count,'new event count mismatch');ok(uniq(ids).length===ids.length,'duplicate current IDs');
+for(const f of m.focus){const e=latest.v.events.find(x=>x.id===f.id);ok(e&&e.title===f.title,'focus/title mismatch '+f.id);ok((e.research||[]).length>=m.required_research.min_sections,'research sections short '+f.id);ok((e.research||[]).flatMap(x=>x.paragraphs||[]).join('').length>=m.required_research.min_detail_chars,'research body short '+f.id);ok((e.sources||[]).length>=m.required_research.min_sources,'sources short '+f.id);ok(e.sources.every(s=>s.label&&/^https?:\/\//.test(s.url||'')),'source invalid '+f.id);ok(e.themeNotes&&Object.keys(e.themeNotes).length,'Evidence missing '+f.id);}
+for(const e of latest.v.events)ok(e.id&&e.title&&e.sources?.length&&e.sources.every(s=>s.label&&/^https?:\/\//.test(s.url||''))&&e.themeNotes&&Object.keys(e.themeNotes).length,'new event structure invalid '+(e.id||'?'));
+for(const s of ['renderEvents','setupFilters','themeFilter','monthFilter','viatrisOnly','eventList','data-toggle','themeGrid','evidenceNote','weeklyFocus','data-weekly-toggle'])ok(texts.get(app).includes(s),'app hook missing '+s);
+function arr(t,n){const p=t.indexOf('const '+n),q=t.indexOf('[',p);let d=0,z=null,e=false;for(let i=q;i<t.length;i++){const ch=t[i];if(z){if(e){e=false;continue}if(ch==='\\'){e=true;continue}if(ch===z)z=null;continue}if(ch==='"'||ch==="'"||ch===String.fromCharCode(96)){z=ch;continue}if(ch==='[')d++;if(ch===']'&&!--d)return Function('"use strict";return ('+t.slice(q,i+1)+')')();}return [];}
+const histFiles=[],re=/fetch\(\s*["'\x60]([^"'\x60]+)["'\x60]/g;for(const x of texts.get(app).matchAll(re)){const f=strip(x[1]);if(f&&!f.includes('http')&&!histFiles.includes(f))histFiles.push(f);}let hist=[];
+for(const f of histFiles){ok(fs.existsSync(f),'historical source missing '+f);const t=read(f);if(t.includes('const newsData'))hist=hist.concat(arr(t,'newsData'));if(t.includes('const newEvents'))hist=hist.concat(arr(t,'newEvents'));}
+for(const r of weekly.slice(0,-1))hist=hist.concat(r.v.events||[]);
+const hid=uniq(hist.filter(e=>e?.id).map(e=>e.id)),hs=new Set(hid);ok(hid.length===m.historical_event_ids.length,'historical count mismatch '+hid.length+' vs '+m.historical_event_ids.length);for(const id of m.historical_event_ids)ok(hs.has(id),'historical event missing '+id);for(const id of ids)ok(!hs.has(id),'new event collides with history '+id);ok(new Set([...hid,...ids]).size===hid.length+ids.length,'merged IDs not unique');
+const cache=srcs.find(s=>strip(s)===latest.f);ok(cache&&cache.includes('?v='),'latest weekly cache version missing');
+console.log(JSON.stringify({mode,result:'PASS',latest_weekly_file:latest.f,release_date:latest.v.end,new_event_count:ids.length,historical_event_count:hid.length,merged_event_count:hid.length+ids.length,loaded_js_count:files.length,historical_sources:histFiles,syntax:'PASS',payload_uniqueness:'PASS',historical_retention:'PASS',research_sources_evidence:'PASS',script_order:'PASS'},null,2));
