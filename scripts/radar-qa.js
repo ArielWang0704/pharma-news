@@ -6,7 +6,7 @@ ok(files.length===uniq(files).length,'duplicate/missing local script references'
 for(const f of files){ok(fs.existsSync(f),'missing JS '+f);execFileSync(process.execPath,['--check',f],{stdio:'inherit'});}
 const texts=new Map(files.map(f=>[f,read(f)])),weekly=[];
 for(const f of files){const ns=[...texts.get(f).matchAll(/const\\s+(RADAR_WEEKLY_[A-Z0-9_]+(?:_NEW)?)\\s*=\\s*\\{/g)].map(x=>x[1]);ok(uniq(ns).length===ns.length,'duplicate weekly payload declaration in '+f);const chosen=ns.filter(n=>n.endsWith('_NEW'));for(const n of (chosen.length?chosen:ns))weekly.push({f,n});}
-const c={};vm.createContext(c);for(const f of files.filter(f=>weekly.some(r=>r.f===f))){vm.runInContext(texts.get(f),c,{filename:f});for(const r of weekly.filter(x=>x.f===f)){r.v=JSON.parse(JSON.stringify(vm.runInContext(r.n,c)));ok(r.v&&r.v.end,'invalid weekly payload '+r.n);}}
+console.log('DEBUG_SCRIPTS',JSON.stringify(files));console.log('DEBUG_WEEKLY',JSON.stringify(weekly));const c={};vm.createContext(c);for(const f of files.filter(f=>weekly.some(r=>r.f===f))){vm.runInContext(texts.get(f),c,{filename:f});for(const r of weekly.filter(x=>x.f===f)){r.v=JSON.parse(JSON.stringify(vm.runInContext(r.n,c)));ok(r.v&&r.v.end,'invalid weekly payload '+r.n);}}
 const seenPayloadEnds=new Set();for(const r of weekly){const k=r.f+'|'+r.v.end;ok(!seenPayloadEnds.has(k),'duplicate weekly payload end date in '+r.f+': '+r.v.end);seenPayloadEnds.add(k);}
 weekly.sort((a,b)=>String(a.v.end).localeCompare(String(b.v.end)));const latest=weekly.at(-1),app=files.find(f=>texts.get(f).includes('const WEEKLY ='));
 ok(latest,'no weekly payload');ok(app,'WEEKLY consumer missing');ok(files.indexOf(latest.f)<files.indexOf(app),'weekly JS loads after app');
