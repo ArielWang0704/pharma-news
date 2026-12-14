@@ -9,7 +9,9 @@ on:
       - 'radar-release-manifest.json'
       - '.github/workflows/radar-release-qa.yml'
   push:
-    branches: [main]
+    branches:
+      - main
+      - 'qa/**'
     paths:
       - 'index.html'
       - '*.js'
@@ -20,7 +22,7 @@ permissions:
   contents: read
 jobs:
   prepublish-static:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || startsWith(github.ref_name, 'qa/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +32,7 @@ jobs:
       - name: Static release QA
         run: node scripts/radar-qa.js --mode prepublish
   prepublish-browser:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || startsWith(github.ref_name, 'qa/')
     needs: prepublish-static
     runs-on: ubuntu-latest
     steps:
@@ -50,7 +52,7 @@ jobs:
       - name: Local browser smoke QA
         run: node scripts/radar-browser-qa.js --site-url http://127.0.0.1:4173/
   postpublish-static:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,7 +62,7 @@ jobs:
       - name: Postpublish static QA
         run: node scripts/radar-qa.js --mode postpublish
   postpublish-browser:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: postpublish-static
     runs-on: ubuntu-latest
     steps:
