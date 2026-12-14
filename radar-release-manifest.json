@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "release_date": "2026-12-14",
+  "display_date": "2026.12.14",
+  "weekly_payload": {
+    "start": "2026-12-08",
+    "end": "2026-12-14"
+  },
+  "focus": [
+    {
+      "id": "nhsa-national-payment-standard-20261212",
+      "title": "集采药医保支付标准将用约5年全国落地，原研药的“医保价差”开始变成患者选择成本"
+    },
+    {
+      "id": "ribo-sobi-sirna-option-20261210",
+      "title": "瑞博授予Sobi六项siRNA独家选择权，潜在总额超44亿美元，但真正可兑现价值远低于headline"
+    }
+  ],
+  "new_event_count": 7,
+  "historical_event_ids": [
+    "global-pharma-us-manufacturing-tariff-supply-chain-202608",
+    "china-biotech-lab-monkey-shortage-preclinical-bottleneck-202608",
+    "astrazeneca-bms-megamerger-rumor-investor-pushback-202608",
+    "eli-lilly-glp1-q2-2026-widens-gap-with-novo-202608",
+    "nr-vbp-round12",
+    "beijing-shanghai-commercial-health-insurance-innovation-drug-202607",
+    "local-medical-insurance-supports-innovative-drugs-devices-zhejiang-fujian-202607",
+    "bms-nvidia-ai-factory-life-sciences-20260720",
+    "china-pharma-globalization-talent-bottleneck-20260715",
+    "nhsa-2026-nrdl-commercial-insurance-initial-review-20260629",
+    "china-innovative-drug-outlicensing-scale-up-202607",
+    "china-innovative-drugs-devices-approval-2026h1",
+    "china-biotech-global-vc-strategy-shift-20260710",
+    "essential-medicines-list-2026-official-release-analysis-202607",
+    "china-bci-clinical-translation-ecosystem-20260708",
+    "sino-biopharm-az-gsk-respiratory-commercial-bd-20260708",
+    "glp1-china-2026",
+    "nhsa-drug-finder",
+    "orpathys-gastric-cancer",
+    "astrazeneca-cspc-kidney-disease-bd-20260702",
+    "nmpa-device-classification-change-management-20260701",
+    "lilly-innovent-verzenio-china-commercialization-20260630",
+    "us-house-china-clinical-trials-probe-20260630",
+    "solid-tumor-cart",
+    "merck-biotechne",
+    "device-udi-standards",
+    "gcp-revision-2026",
+    "siemens-diagnostics-china-2026",
+    "ai-drug-regulation-2026",
+    "china-biotech-license-boom-2026",
+    "az-china-compliance-2026",
+    "az-cspc-obesity-2026",
+    "mnc-china-operating-model-reorganization-202608",
+    "nhsa-medical-insurance-15th-five-year-plan-20260819",
+    "hengrui-h1-2026-vbp-innovation-mix",
+    "grassroots-drg-dip-drug-follows-disease-20260817",
+    "sandoz-henlius-biosimilar-global-license-20260817",
+    "viatris-q2-2026-greater-china-growth",
+    "nhsa-pharma-industry-high-quality-development-forum-20260827",
+    "high-value-consumables-vbp-7-digestive-intervention-20260826",
+    "dualitybio-genentech-dupac-global-adc-collaboration-20260827",
+    "hesco-sentivera-preclinical-autoimmune-license-20260825",
+    "novo-oral-semaglutide-china-weight-management-20260827",
+    "simcere-roche-sim0660-20260901",
+    "drg-dip-3-0-20260902",
+    "hutchmed-gsk-hmpl-a830-attc-20260903",
+    "nhsa-2026-national-reimbursement-negotiation-20260909",
+    "nhsa-medical-service-price-guides-20260909",
+    "vbp-high-value-consumables-round7-results-20260910",
+    "wegovy-mash-china-approval-20260910",
+    "retail-pharmacy-personal-account-whitelist-rollout-20260912",
+    "medilink-tampeli-sclc-phase3-20260913",
+    "hunan-vbp-drugs-three-in-retail-20260914",
+    "sanofi-cheplapharm-mature-medicines-20260914",
+    "gsk-chimagen-trispecific-tce-20260915",
+    "ivonescimab-harmoni2-os-20260915",
+    "nhsa-high-tech-price-prelisting-20260915",
+    "legend-biotech-ingrid-zhang-ceo-20260915",
+    "nhsa-national-medical-service-reimbursement-catalogue-20260916",
+    "hengrui-novo-hrs1596-20260929",
+    "abogen-novartis-abo2203-20261002",
+    "fresenius-wuxi-biosimilar-options-20261102",
+    "boehringer-sbp-multiprogram-adc-tce-20261104",
+    "evommune-hinova-evo570-vav1-20261104",
+    "qyuns-caldera-tl1a-il17-20261105",
+    "siemens-olyrian-diagnostics-carveout-20261105",
+    "nhsa-7-consumable-code-adjustment-20261104",
+    "nhsa-smart-supervision-rule-22-20261104",
+    "nhc-innovation-drug-access-20261110",
+    "cia-commercial-health-insurance-drug-list-20261110",
+    "china-ai-physician-engagement-20261111",
+    "lilly-orforglipron-china-approval-20261112",
+    "nhsa-2026-nrdl-commercial-list-20261114",
+    "akeso-summit-ivonescimab-fda-crl-20261115",
+    "national-mab-vbp-20261124",
+    "gsk-bepirovirsen-cn-20261126",
+    "fujian-vbp12-rollout-20261127",
+    "hunan-vbp12-rollout-20261130",
+    "hansoh-bayer-hs20122-20261125",
+    "systimmune-izabren-sclc-phase3-20261125",
+    "hunan-2027-dual-channel-20261124",
+    "hunan-essential-medicines-listing-20261123",
+    "china-child-medicine-list-6-20261123",
+    "hutchmed-sovleplenib-cn-20261123",
+    "pfizer-starna-car-t-20261118",
+    "china-vaccine-prescriptions-20261117",
+    "jnj-ollin-ibi324-newco-20261116"
+  ],
+  "browser_search_terms": [
+    {
+      "term": "医保支付",
+      "expected_id": "nhsa-national-payment-standard-20261212"
+    },
+    {
+      "term": "瑞博",
+      "expected_id": "ribo-sobi-sirna-option-20261210"
+    }
+  ],
+  "required_research": {
+    "min_sections": 5,
+    "min_sources": 3,
+    "min_detail_chars": 2000
+  },
+  "source_policy": {
+    "require_sources": true,
+    "require_source_urls": true
+  },
+  "evidence_policy": {
+    "require_theme_notes": true
+  }
+}
