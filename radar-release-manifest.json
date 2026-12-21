@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "release_date": "2026-12-14",
-  "display_date": "2026.12.14",
+  "release_date": "2026-12-21",
+  "display_date": "2026.12.21",
   "weekly_payload": {
-    "start": "2026-12-08",
-    "end": "2026-12-14"
+    "start": "2026-12-15",
+    "end": "2026-12-21"
   },
   "focus": [
     {
-      "id": "nhsa-national-payment-standard-20261212",
-      "title": "集采药医保支付标准将用约5年全国落地，原研药的“医保价差”开始变成患者选择成本"
+      "id": "national-mab-vbp-final-20261218",
+      "title": "首轮全国单抗集采正式规则落地：双锚点、医保结算量与产能共同决定竞争结果"
     },
     {
-      "id": "ribo-sobi-sirna-option-20261210",
-      "title": "瑞博授予Sobi六项siRNA独家选择权，潜在总额超44亿美元，但真正可兑现价值远低于headline"
+      "id": "ribo-bayer-cardiac-sirna-20261216",
+      "title": "瑞博与拜耳以3400万欧元近期付款切入心脏靶向siRNA：价值验证在肝外递送，而非10亿欧元headline"
     }
   ],
   "new_event_count": 7,
@@ -110,16 +110,23 @@
     "metis-biogen-lnp-20261201",
     "hunan-vbp-annual-review-20261201",
     "anhui-essential-medicine-mark-20261201",
-    "fujian-nrdl-listing-20261202"
+    "fujian-nrdl-listing-20261202",
+    "nhsa-national-payment-standard-20261212",
+    "ribo-sobi-sirna-option-20261210",
+    "beijing-essential-medicine-20261209",
+    "innovation-hospital-access-20261209",
+    "hebei-personal-account-whitelist-20261213",
+    "personal-medcloud-medication-ledger-20261214",
+    "kelun-sactmt-tnbc-20261209"
   ],
   "browser_search_terms": [
     {
-      "term": "医保支付",
-      "expected_id": "nhsa-national-payment-standard-20261212"
+      "term": "单抗集采",
+      "expected_id": "national-mab-vbp-final-20261218"
     },
     {
-      "term": "瑞博",
-      "expected_id": "ribo-sobi-sirna-option-20261210"
+      "term": "瑞博与拜耳",
+      "expected_id": "ribo-bayer-cardiac-sirna-20261216"
     }
   ],
   "required_research": {
