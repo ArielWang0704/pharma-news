@@ -129,8 +129,17 @@
     return out;
   }
 
-  function isHigh(e){ return String(e.viatrisImpact||'').includes('高'); }
-  function withinWeekly(e){ return String(e.date||'') >= WEEKLY.start && String(e.date||'') <= WEEKLY.end; }
+  function isHigh(e){ return /^(高|高相关)$/.test(clean(e.viatrisImpact)); }
+  // Publication membership and the original event date can differ.
+  function releaseEvents(){
+    const release = WEEKLY.currentRelease;
+    if (release?.end === WEEKLY.end && Array.isArray(release.events)) {
+      const ids = new Set(release.events.map(e => e.id));
+      return EVENTS.filter(e => ids.has(e.id));
+    }
+    // Older releases have no separate list of newly added IDs.
+    return EVENTS.filter(e => String(e.date||'') >= WEEKLY.start && String(e.date||'') <= WEEKLY.end);
+  }
   function eventText(e){ return `${e.title||''} ${e.summary||''} ${e.detail||''} ${arr(e.tags).join(' ')} ${e.category||''}`; }
   function themeMatches(e,t){
     if(e.themeNotes) return Object.hasOwn(e.themeNotes,t.id);
@@ -205,7 +214,7 @@
   function setupTabs(){ $$('.sheet-tab').forEach(b=>b.addEventListener('click',()=>activateSheet(b.dataset.sheet))); }
 
   function renderMetrics(){
-    const weekly=EVENTS.filter(withinWeekly);
+    const weekly=releaseEvents();
     const focus=weekly.filter(e=>WEEKLY.focus.includes(e.id));
     const highs=weekly.filter(isHigh);
     const wm=$('#weeklyMetrics'), as=$('#archiveStats');
