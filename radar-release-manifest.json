@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
-  "release_date": "2026-12-21",
-  "display_date": "2026.12.21",
+  "release_date": "2026-12-28",
+  "display_date": "2026.12.28",
   "weekly_payload": {
-    "start": "2026-12-15",
-    "end": "2026-12-21"
+    "start": "2026-12-22",
+    "end": "2026-12-28"
   },
   "focus": [
     {
-      "id": "national-mab-vbp-final-20261218",
-      "title": "首轮全国单抗集采正式规则落地：双锚点、医保结算量与产能共同决定竞争结果"
+      "id": "nhsa-first-launch-price-20261221",
+      "title": "新药首发价格机制落地：企业自主定价开始与创新分层、证据质量和全国挂网效率绑定"
     },
     {
-      "id": "ribo-bayer-cardiac-sirna-20261216",
-      "title": "瑞博与拜耳以3400万欧元近期付款切入心脏靶向siRNA：价值验证在肝外递送，而非10亿欧元headline"
+      "id": "abbvie-raynovent-rayload-20261221",
+      "title": "AbbVie以1.5亿美元首付款引进众生睿创GLP-1/GIP资产：每两周给药与全球权益是交易核心"
     }
   ],
-  "new_event_count": 7,
+  "new_event_count": 5,
   "historical_event_ids": [
     "global-pharma-us-manufacturing-tariff-supply-chain-202608",
     "china-biotech-lab-monkey-shortage-preclinical-bottleneck-202608",
@@ -117,16 +117,35 @@
     "innovation-hospital-access-20261209",
     "hebei-personal-account-whitelist-20261213",
     "personal-medcloud-medication-ledger-20261214",
-    "kelun-sactmt-tnbc-20261209"
+    "kelun-sactmt-tnbc-20261209",
+    "national-mab-vbp-final-20261218",
+    "ribo-bayer-cardiac-sirna-20261216",
+    "nhsa-vbp-supply-assurance-20261217",
+    "nhsa-vbp-price-rule-clarification-20261216",
+    "state-council-hospital-reform-20261218",
+    "qyuns-huadong-rights-reversion-20261218",
+    "cspc-jmt101-phase3-crc-20261218"
   ],
   "browser_search_terms": [
     {
-      "term": "单抗集采",
-      "expected_id": "national-mab-vbp-final-20261218"
+      "term": "新药首发价格",
+      "expected_id": "nhsa-first-launch-price-20261221"
     },
     {
-      "term": "瑞博与拜耳",
-      "expected_id": "ribo-bayer-cardiac-sirna-20261216"
+      "term": "众生睿创",
+      "expected_id": "abbvie-raynovent-rayload-20261221"
+    },
+    {
+      "term": "CAR-T全流程",
+      "expected_id": "car-t-service-payment-20261222"
+    },
+    {
+      "term": "新增107种药品",
+      "expected_id": "nhsa-2027-nrdl-107-20261224"
+    },
+    {
+      "term": "北京启动2026年药品集采",
+      "expected_id": "beijing-drug-procurement-20261221"
     }
   ],
   "required_research": {
