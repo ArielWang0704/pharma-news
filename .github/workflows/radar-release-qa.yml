@@ -2,22 +2,10 @@ name: Radar Release QA
 on:
   pull_request:
     branches: [main]
-    paths:
-      - 'index.html'
-      - '*.js'
-      - 'scripts/**'
-      - 'radar-release-manifest.json'
-      - '.github/workflows/radar-release-qa.yml'
   push:
     branches:
       - main
       - 'qa/**'
-    paths:
-      - 'index.html'
-      - '*.js'
-      - 'scripts/**'
-      - 'radar-release-manifest.json'
-      - '.github/workflows/radar-release-qa.yml'
 permissions:
   contents: read
 jobs:
